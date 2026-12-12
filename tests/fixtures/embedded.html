@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Shadow DOM and frames</title>
+<style>body{margin:20px;font:16px sans-serif;background:#fff;color:#222}iframe{border:0;width:400px;height:120px}</style></head>
+<body>
+<open-card id="open"><span id="slotted">Slotted</span></open-card>
+<closed-card id="closed"></closed-card>
+<late-card id="late"></late-card>
+<iframe id="same" src="/dark.html"></iframe>
+<iframe id="srcdoc" srcdoc="<body style='background:#fff;color:#111'><p>Inline frame</p></body>"></iframe>
+<iframe id="clear" srcdoc="<p>See-through frame</p>"></iframe>
+<iframe id="cross"></iframe>
+<script>
+  const card = (mode) => class extends HTMLElement {
+    constructor() {
+      super();
+      const root = this.attachShadow({ mode });
+      root.innerHTML = '<style>div{background:#f4f4f4;color:#333;padding:8px}</style><div class="box">Shadow <slot></slot></div>';
+      window['shadow_' + this.localName] = root;
+    }
+  };
+  customElements.define('open-card', card('open'));
+  customElements.define('closed-card', card('closed'));
+  setTimeout(() => customElements.define('late-card', card('open')), 150);
+  document.querySelector('#cross').src = location.origin.replace('site-a', 'other') + '/light.html';
+</script></body></html>

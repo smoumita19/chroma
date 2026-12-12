@@ -1,0 +1,36 @@
+{
+  "name": "chroma-extension",
+  "version": "0.3.0",
+  "private": true,
+  "description": "CHROMA - Universal Website Theme Studio (Chrome extension)",
+  "type": "module",
+  "scripts": {
+    "build": "npm run typecheck && npm run build:ui && npm run build:content && npm run build:editor",
+    "build:ui": "vite build",
+    "build:content": "vite build --mode content",
+    "build:editor": "vite build --mode editor",
+    "typecheck": "tsc --noEmit",
+    "icons": "node scripts/generate-icons.mjs",
+    "test": "vitest run",
+    "test:e2e": "playwright test --project=e2e",
+    "test:live": "playwright test --project=live",
+    "test:all": "npm run build && npm test && npm run test:e2e",
+    "package": "npm run build && cd dist && zip -qr ../chroma-extension.zip . -x '*.DS_Store'"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

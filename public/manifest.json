@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "CHROMA - Website Theme Studio",
+  "short_name": "CHROMA",
+  "version": "0.3.0",
+  "description": "Recolour almost any website with a palette you choose. Runs entirely on your device.",
+  "minimum_chrome_version": "120",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "CHROMA",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" }
+  },
+  "options_page": "options.html",
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"]
+}

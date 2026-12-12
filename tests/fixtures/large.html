@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Large page</title>
+<style>body{margin:0;font:14px sans-serif;background:#fff;color:#222}.row{display:flex;gap:8px;padding:6px;border-bottom:1px solid #eee}.row:nth-child(even){background:#f7f7f7}.b{background:#0a66c2;color:#fff;border:0}.m{color:#666}</style></head>
+<body><div id="list"></div><script>
+  const row = (i) => `<div class="row"><span>Row ${i}</span><a href="#${i}">Link</a><span class="m">meta</span><button class="b">Go</button></div>`;
+  document.querySelector('#list').innerHTML = Array.from({ length: 3000 }, (_, i) => row(i)).join('');
+  window.addRows = (n) => document.querySelector('#list').insertAdjacentHTML('beforeend', Array.from({ length: n }, (_, i) => row('new' + i)).join(''));
+</script></body></html>

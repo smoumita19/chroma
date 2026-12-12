@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Dark app</title>
+<style>
+  body{margin:0;font:15px sans-serif;background:#fff}
+  #root{min-height:100vh;background:oklch(0.21 0.006 285.885);color:oklch(0.92 0.004 286.32);display:flex}
+  nav{width:240px;background:oklch(0.14 0.005 285.8);padding:16px}
+  main{flex:1;padding:24px}
+  .card{background:oklch(0.27 0.006 286);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:16px;margin:8px 0}
+  .muted{color:oklch(0.7 0.015 286)}
+  .btn{background:oklch(0.92 0.004 286);color:oklch(0.21 0.006 286);border:0;padding:8px 12px;border-radius:6px}
+  a{color:#58a6ff}
+  .hoverable:hover{background:rgba(255,255,255,.08)}
+</style></head>
+<body><div id="root"><nav class="sidebar" id="nav"><p>Chats</p><p class="muted">Yesterday</p></nav>
+<main id="main"><h1>Dark application</h1><p class="muted" id="muted">Secondary</p><a href="#a">Link</a>
+<div class="card" id="card">Card <button class="btn" id="btn">Send</button></div>
+<div class="hoverable" id="row" role="button">Row</div></main></div></body></html>

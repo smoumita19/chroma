@@ -1,0 +1,67 @@
+.popup {
+  width: 348px;
+  min-height: 460px;
+  background: var(--bg, #fff);
+  color: var(--text);
+  transition: background-color 0.25s, color 0.25s;
+}
+.popup__head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 16px 10px;
+}
+.popup__head h1 { flex: 1; }
+.popup main { display: grid; gap: 14px; padding: 4px 16px 16px; }
+
+.site__name {
+  overflow: hidden;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.site__status { color: var(--muted); }
+
+.scope {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+.scope button {
+  padding: 6px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  font-weight: 550;
+  transition: background-color 0.2s, color 0.2s;
+}
+.scope button[aria-pressed='true'] { background: var(--button); color: var(--on-button); }
+
+.popup[data-off] .preview,
+.popup[data-off] .themes { opacity: 0.6; }
+
+.notice { padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
+
+.popup__foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+
+/* Chrome limits popups to 600px, so a long list of own themes scrolls by itself. */
+.popup .themes {
+  max-height: 188px;
+  margin: -6px;
+  padding: 6px;
+  overflow-y: auto;
+  scroll-padding: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
