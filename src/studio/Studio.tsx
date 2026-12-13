@@ -4,7 +4,7 @@ import { NEUTRAL_PALETTE, uiVariables } from '../components/uiTheme';
 import { useSettings } from '../hooks/useSettings';
 import { allSitesThemeId, chosenThemeId, withCustomTheme, withoutCustomTheme, withTheme } from '../storage/settings';
 import { BUILTIN_THEMES, findTheme, isBuiltIn } from '../themes/builtin';
-import { baseOf, cleanName, copyTheme, MAX_CUSTOM_THEMES, MAX_NAME_LENGTH, PALETTE_FIELDS, samePalette, uniqueName } from '../themes/customThemes';
+import { baseOf, cleanName, copyTheme, matchPalette, MAX_CUSTOM_THEMES, MAX_NAME_LENGTH, PALETTE_FIELDS, samePalette, uniqueName } from '../themes/customThemes';
 import type { Scope } from '../types/settings';
 import type { Theme, ThemePalette } from '../types/theme';
 import { requestAccess } from '../utils/access';
@@ -199,6 +199,16 @@ export function Studio() {
         <p className="message" role="status" data-error={message?.isError || undefined}>
           {message?.text}
         </p>
+
+        <div className="match">
+          <p className="hint">Chosen a background and text? Let the other backgrounds, borders and secondary text follow.</p>
+          <button
+            type="button" className="button button--quiet" disabled={samePalette(draft.palette, matchPalette(draft.palette))}
+            onClick={() => edit({ palette: matchPalette(draft.palette) })}
+          >
+            Match other colours
+          </button>
+        </div>
 
         {GROUPS.map(({ title, keys }) => (
           <fieldset key={title}>

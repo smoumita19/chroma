@@ -5,7 +5,7 @@ import { editDraft, isChanged } from '../../src/studio/drafts';
 import { describeImport } from '../../src/studio/themeFiles';
 import { BUILTIN_THEMES } from '../../src/themes/builtin';
 import {
-  cleanName, copyTheme, exportThemes, importThemes, MAX_CUSTOM_THEMES, MAX_IMPORT_BYTES, normalizeHex, uniqueName,
+  cleanName, copyTheme, exportThemes, importThemes, matchPalette, MAX_CUSTOM_THEMES, MAX_IMPORT_BYTES, normalizeHex, uniqueName,
 } from '../../src/themes/customThemes';
 import { checkReadability, readablePalette } from '../../src/themes/readability';
 import type { Theme, ThemePalette } from '../../src/types/theme';
@@ -116,6 +116,16 @@ describe('readability', () => {
     for (const { id, palette } of BUILTIN_THEMES) {
       expect(checkReadability(palette).filter((c) => !c.passes), id).toEqual([]);
       expect(readablePalette(palette), id).toBe(palette);
+    }
+  });
+
+  it('matches the other colours to a background and text', () => {
+    for (const [background, text] of [['#1d1b2e', '#ffd700'], ['#000000', '#ffffff'], ['#ff9ecb', '#3a0a5c'], ['#ffffff', '#111111']] as const) {
+      const matched = matchPalette({ ...lavender.palette, background, text });
+      expect(matched).toMatchObject({ background, text });
+      expect(checkReadability(matched).filter((c) => !c.passes), background).toEqual([]);
+      expect(contrastRatio(hex(matched.card), hex(background)), background).toBeLessThan(2.2);
+      expect(matchPalette(matched)).toEqual(matched);
     }
   });
 

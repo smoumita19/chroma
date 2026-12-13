@@ -1,6 +1,8 @@
 export interface MutationCallbacks {
   /** The element and everything in it may look different. */
   onTree(element: Element): void;
+  /** An attribute changed, such as a class: the element, and perhaps its contents, may look different. */
+  onState(element: Element): void;
   /** Styles changed for the whole page. */
   onPage(): void;
 }
@@ -56,7 +58,7 @@ export class MutationHandler {
         if (value === record.oldValue) continue;
         if (name === 'style' && colorDeclarations(value) === colorDeclarations(record.oldValue)) continue;
         if (target === document.documentElement || target === document.body) pageChanged = true;
-        else this.callbacks.onTree(target);
+        else this.callbacks.onState(target);
         continue;
       }
       if (isStylesheetNode(target)) pageChanged = true;

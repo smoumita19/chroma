@@ -200,9 +200,13 @@ export class ColorMapper {
     return near(r, this.base.r) && near(g, this.base.g) && near(b, this.base.b);
   }
 
-  /** Close enough to the theme background for the theme's text colours to belong on it. */
+  /**
+   * One of the theme's own backgrounds, or close to one. Text there uses the text
+   * colours the user chose, corrected only as far as reading requires.
+   */
   private isPlain(bg: Rgba): boolean {
-    return contrastRatio(bg, this.p.background) < 2.2;
+    const { background, surface, sidebar, card } = this.p;
+    return contrastRatio(bg, background) < 2.2 || [surface, sidebar, card].some((own) => contrastRatio(bg, own) < 1.3);
   }
 
   private mapSurface(token: Pick<SurfaceToken, 'color' | 'role' | 'large' | 'status'>): Rgba {

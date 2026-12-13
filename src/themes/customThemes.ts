@@ -1,6 +1,8 @@
 import type { Theme, ThemePalette } from '../types/theme';
-import { parseHex, toHex } from '../utils/color';
+import { luminance } from '../engine/contrastEngine';
+import { hex, mix, parseHex, toHex, type Rgba } from '../utils/color';
 import { findTheme, isBuiltIn } from './builtin';
+import { checkReadability } from './readability';
 
 export const MAX_CUSTOM_THEMES = 100;
 export const MAX_NAME_LENGTH = 40;
@@ -99,6 +101,30 @@ export const baseOf = (theme: Theme): Theme | null => (theme.basedOn ? findTheme
 
 export const samePalette = (a: ThemePalette, b: ThemePalette): boolean =>
   PALETTE_FIELDS.every(({ key }) => a[key] === b[key]);
+
+/**
+ * Derives the quieter colours from the two that matter most. Without this, a dark
+ * background with cards left white gives a page that is half dark, half light.
+ */
+export function matchPalette(palette: ThemePalette): ThemePalette {
+  const background = hex(palette.background);
+  const text = hex(palette.text);
+  const isDark = luminance(background) < 0.18;
+  const toward = (color: Rgba, amount: number) => toHex(mix(background, color, amount));
+  const next: ThemePalette = {
+    ...palette,
+    surface: toward(text, 0.07),
+    sidebar: toward(text, 0.04),
+    card: isDark ? toward(text, 0.09) : toward(hex('#ffffff'), 0.7),
+    border: toward(text, 0.2),
+    textMuted: toHex(mix(text, background, 0.3)),
+  };
+  // Secondary text and links have to be readable on the new backgrounds.
+  for (const { key, suggestion } of checkReadability(next)) {
+    if (key !== 'text' && suggestion) next[key] = suggestion;
+  }
+  return next;
+}
 
 // --- Files ------------------------------------------------------------------
 

@@ -126,6 +126,21 @@ test('export and import files', async ({ chroma }) => {
   expect(chroma.errors).toEqual([]);
 });
 
+test('matching colours turns a half-finished dark theme into a complete one', async ({ chroma }) => {
+  const page = await chroma.open('light.html');
+  const studio = await chroma.page('studio.html#theme=lavender&site=site-a.localhost');
+  await studio.getByRole('button', { name: 'New theme' }).click();
+  await expect(studio.getByLabel('Theme name')).toHaveValue('My theme');
+  await studio.getByLabel('Primary background', { exact: true }).fill('#1d1b2e');
+  await studio.getByLabel('Primary text', { exact: true }).fill('#ffd700');
+  await studio.getByRole('button', { name: 'Match other colours' }).click();
+  await studio.getByRole('button', { name: 'Save', exact: true }).click();
+  await studio.getByRole('button', { name: 'Use on site-a.localhost' }).click();
+  for (const selector of ['#title', '#card p', '#side p', 'header strong']) {
+    await expect.poll(() => css(page, selector, 'color'), selector).toBe('rgb(255, 215, 0)');
+  }
+});
+
 test('readability check finds and fixes a poor colour', async ({ chroma }) => {
   const studio = await chroma.page('studio.html#theme=lavender');
   await expect(studio.locator('.checks [data-pass=true]')).toHaveCount(3);

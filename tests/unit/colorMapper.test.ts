@@ -145,6 +145,17 @@ describe('text', () => {
     }
   });
 
+  it('keeps the hue of the chosen text colour on every background of the theme', () => {
+    const gold = '#ffd700';
+    const custom = { ...palette('midnight'), text: gold, surface: '#f1f2f4', sidebar: '#f7f8f9', card: '#ffffff' };
+    const m = new ColorMapper(custom, hex('#ffffff'), parseCssColor);
+    for (const role of ['generic', 'card', 'sidebar', 'header'] as const) {
+      const result = toOklch(m.text(text('#000000', surface('#ffffff', role)))!);
+      expect(Math.abs(result.h - toOklch(hex(gold)).h), role).toBeLessThan(12);
+      expect(result.c, role).toBeGreaterThan(0.08);
+    }
+  });
+
   it('separates primary, secondary and link text', () => {
     const m = mapper('lavender');
     const page = surface('#ffffff');

@@ -2,7 +2,7 @@
 
 A Chrome extension that recolours almost any website with a palette you choose. It keeps the site's layout, pictures and status colours, checks text contrast, and runs entirely on your device.
 
-**Status:** Phase 3 (element editor and schedule). See the [roadmap](#roadmap).
+**Status:** version 0.3.1. It works, but is not on the Chrome Web Store yet, so you build it yourself. See the [roadmap](#roadmap).
 
 ## Install in Chrome on macOS
 
@@ -10,6 +10,7 @@ Requires Chrome 120 or newer, and Node.js 22 or newer to build.
 
 1. In Terminal, build the extension:
    ```sh
+   git clone https://github.com/smoumita19/chroma.git
    cd chroma
    npm install
    npm run build
@@ -39,6 +40,7 @@ Click **Customize theme** in the popup to open the Theme Studio.
 - Change any of ten colours with a picker or HEX code. The sample website shows the result as you go.
 - Changing a built-in theme creates your own copy; the original stays as it is.
 - **Readability** warns when text is hard to read and suggests the closest colour that works.
+- **Match other colours** works out the remaining backgrounds, borders and secondary text from your main background and text.
 - Saving updates every open tab that uses the theme.
 - **Export** saves a theme as a JSON file. **Import** adds themes from such a file. You can keep up to 100 themes.
 
@@ -84,7 +86,18 @@ It installs without access to any website. Access is requested when you pick a t
 
 ## Roadmap
 
-- **Phase 1 (done):** engine, ten built-in choices, popup, settings, per-site preferences, tests.
-- **Phase 2 (done):** Theme Studio, readability checks, JSON import and export, engine accuracy fixes.
-- **Phase 3 (done):** element editor with undo and reset, day and night schedule, limit on stored colour rules.
-- **Phase 4:** signed-in compatibility testing, security and accessibility review, Chrome Web Store listing.
+Done: the colour engine, popup and settings, Theme Studio, element editor, day and night schedule, and a [security and accessibility review](docs/SECURITY.md).
+
+Next:
+
+- Test on sites that need a sign-in, such as Gmail and ChatGPT
+- Finish the [manual checks](docs/TESTING.md#manual-checks), including VoiceOver
+- Publish on the Chrome Web Store
+
+## Contribute
+
+Bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+CHROMA is released under the [MIT License](LICENSE). The built extension includes React (MIT) and the Instrument Sans font (SIL Open Font License 1.1); see [their notices](public/THIRD-PARTY-NOTICES.txt).

@@ -16,7 +16,8 @@ const SLOTS = [
 interface Props {
   schedule: Schedule;
   custom: readonly Theme[];
-  onChange(schedule: Schedule): void;
+  /** Only what changed: `schedule` may be out of date while an earlier change is being saved. */
+  onChange(change: Partial<Schedule>): void;
 }
 
 export function ScheduleFields({ schedule, custom, onChange }: Props) {
@@ -25,7 +26,7 @@ export function ScheduleFields({ schedule, custom, onChange }: Props) {
       <fieldset className="schedule__modes" aria-label="When to change the theme">
         {MODES.map(({ mode, label }) => (
           <label key={mode}>
-            <input type="radio" name="mode" checked={schedule.mode === mode} onChange={() => onChange({ ...schedule, mode })} />
+            <input type="radio" name="mode" checked={schedule.mode === mode} onChange={() => onChange({ mode })} />
             {label}
           </label>
         ))}
@@ -38,7 +39,7 @@ export function ScheduleFields({ schedule, custom, onChange }: Props) {
               <select
                 value={schedule[slot]}
                 aria-label={`${label} theme`}
-                onChange={(event) => onChange({ ...schedule, [slot]: event.target.value })}
+                onChange={(event) => onChange({ [slot]: event.target.value })}
               >
                 <option value={ORIGINAL_THEME_ID}>Original (no theme)</option>
                 {[...custom, ...BUILTIN_THEMES].map((theme) => (
@@ -54,7 +55,7 @@ export function ScheduleFields({ schedule, custom, onChange }: Props) {
                     type="time"
                     value={schedule[start]}
                     aria-label={`${label} starts at`}
-                    onChange={(event) => isTime(event.target.value) && onChange({ ...schedule, [start]: event.target.value })}
+                    onChange={(event) => isTime(event.target.value) && onChange({ [start]: event.target.value })}
                   />
                 </>
               )}

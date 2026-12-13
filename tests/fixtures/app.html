@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Busy app</title>
+<style>
+  body{margin:0;font:14px sans-serif;background:#fff;color:#222}#app{height:100vh;overflow:auto}
+  #app.scrolling header{box-shadow:0 1px 4px #0003}header{position:sticky;top:0;background:#fff;padding:12px}
+  #app.alt .meta{color:#b00020}
+  .row{display:flex;gap:8px;padding:8px;border-bottom:1px solid #eee;transition:background-color .15s}.row:hover{background:#eef4ff}
+  .row button{background:#0a66c2;color:#fff;border:0}.row button:hover{background:#004182}.meta{color:#666}
+</style></head>
+<body><div id="app"><header>Inbox</header><div id="list"></div></div><script>
+  // Like many web apps: a class on the scroll container changes whenever scrolling starts or stops.
+  const app = document.querySelector('#app');
+  document.querySelector('#list').innerHTML = Array.from({ length: 1500 }, (_, i) =>
+    `<div class="row"><input type="checkbox"><a href="#${i}">Message ${i}</a><span class="meta">10:${i % 60}</span><button>Open</button></div>`).join('');
+  let timer;
+  app.addEventListener('scroll', () => { app.classList.add('scrolling'); clearTimeout(timer); timer = setTimeout(() => app.classList.remove('scrolling'), 80); });
+</script></body></html>

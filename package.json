@@ -1,6 +1,6 @@
 {
   "name": "chroma-extension",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "CHROMA - Universal Website Theme Studio (Chrome extension)",
   "type": "module",
@@ -23,6 +23,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.0",
     "@types/chrome": "^0.3.10",
     "@types/node": "^26.6.12",
@@ -32,5 +33,13 @@
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/smoumita19/chroma.git"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

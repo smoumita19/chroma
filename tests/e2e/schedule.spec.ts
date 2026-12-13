@@ -23,6 +23,38 @@ test('follows the system appearance, live', async ({ chroma }) => {
   expect(chroma.errors).toEqual([]);
 });
 
+test('quick changes to the schedule do not undo each other', async ({ chroma }) => {
+  const options = await chroma.page('options.html');
+  await options.getByLabel('Match system light and dark').check();
+  const picks = [['peach', 'nordic'], ['sage', 'coffee'], ['rose', 'midnight']] as const;
+  for (let round = 0; round < 30; round++) {
+    const [day, night] = picks[round % picks.length]!;
+    // An earlier save finishing puts older values on screen just before the last change.
+    await options.evaluate(
+      async ([d, n, pause]) => {
+        const pick = (label: string, value: string) => {
+          const select = document.querySelector<HTMLSelectElement>(`select[aria-label="${label}"]`)!;
+          select.value = value;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+        const wait = () => new Promise((r) => setTimeout(r, pause));
+        pick('Night theme', 'lavender');
+        await wait();
+        pick('Day theme', d);
+        await wait();
+        pick('Night theme', n);
+      },
+      [day, night, round % 6] as const,
+    );
+    await expect
+      .poll(async () => {
+        const { schedule } = await chroma.get();
+        return [schedule.day, schedule.night];
+      })
+      .toEqual([day, night]);
+  }
+});
+
 test('changes at the set time without a reload', async ({ chroma }) => {
   test.setTimeout(120_000);
   const start = clock(1);

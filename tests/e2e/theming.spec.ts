@@ -205,6 +205,30 @@ test('streaming chat stays themed and readable', async ({ chroma }) => {
   expect(chroma.errors).toEqual([]);
 });
 
+test('scrolling a busy app costs little extra', async ({ chroma }) => {
+  await chroma.set({ globalThemeId: 'midnight' });
+  const page = await chroma.open('app.html');
+  const session = await chroma.context.newCDPSession(page);
+  await session.send('Performance.enable');
+  await page.waitForTimeout(1500);
+  const work = async () => (await session.send('Performance.getMetrics')).metrics.find((m) => m.name === 'TaskDuration')!.value * 1000;
+  const before = await work();
+  await page.mouse.move(400, 400);
+  for (let i = 0; i < 40; i++) {
+    await page.mouse.wheel(0, 200);
+    await page.waitForTimeout(i % 4 === 3 ? 130 : 30);
+  }
+  const spent = (await work()) - before;
+  console.log(`[scroll] ${Math.round(spent)}ms of work`);
+  expect(spent).toBeLessThan(1200); // was over 2,000 when every class change re-measured the whole list
+
+  // A class that only changes the contents still takes effect, a moment later.
+  const meta = '.row:nth-child(900) .meta';
+  const rest = await css(page, meta, 'color');
+  await page.evaluate(() => document.querySelector('#app')!.classList.add('alt'));
+  await expect.poll(() => css(page, meta, 'color')).not.toBe(rest);
+});
+
 test('shadow DOM and frames', async ({ chroma }) => {
   await chroma.set({ globalThemeId: 'midnight' });
   const page = await chroma.open('embedded.html');

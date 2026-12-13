@@ -12,6 +12,14 @@ const BATCH = 200;
 const FIRST_BUDGET_MS = 50;
 const BUDGET_MS = 8;
 const PAGE_RESCAN_MIN_GAP_MS = 1000;
+/** Heavy pages are rescanned less often, so rescans stay a small share of the time. */
+const PAGE_RESCAN_MAX_GAP_MS = 5000;
+const RESCAN_SHARE = 10;
+/** Apps toggle classes on big containers all the time, e.g. while scrolling. */
+const BIG_SUBTREE = 200;
+const BIG_SUBTREE_DELAY_MS = 400;
+/** Changes that never stop must not put this off for ever. */
+const BIG_SUBTREE_MAX_DELAY_MS = 2000;
 /** Pages that animate colours in scripts would otherwise collect rules forever. */
 const TOKEN_LIMIT = 3000;
 const HOVER_DEPTH = 8;
@@ -46,6 +54,10 @@ export class ThemeEngine {
   private isCompacting = false;
   private hoverChain: Element[] = [];
   private readonly waiting = new Set<Element>();
+  private readonly changedContainers = new Set<Element>();
+  private containerTimer = 0;
+  private containersSince = 0;
+  private rescanCost = 0;
   private stats = { painted: 0, busyMs: 0 };
 
   constructor(
@@ -57,6 +69,7 @@ export class ThemeEngine {
     this.painter = new ElementPainter(this.styles, isTopFrame, edits);
     this.mutations = new MutationHandler({
       onTree: (el) => this.queueTree(el),
+      onState: (el) => this.queueState(el),
       onPage: () => this.queuePage(),
     });
   }
@@ -86,6 +99,7 @@ export class ThemeEngine {
     this.abort.abort();
     this.mutations.disconnect();
     cancelAnimationFrame(this.frame);
+    clearTimeout(this.containerTimer);
     for (const timer of this.timers) clearTimeout(timer);
     const roots = this.styles.attachedRoots();
     this.styles.destroy();
@@ -136,14 +150,35 @@ export class ThemeEngine {
     this.schedule();
   }
 
+  /**
+   * Small elements are measured again as a whole. For big ones the element itself
+   * goes first, and its contents follow at once only if that changed something they
+   * inherit; otherwise they wait until the changes stop.
+   */
+  private queueState(el: Element): void {
+    if (el.getElementsByTagName('*').length <= BIG_SUBTREE) return this.queueTree(el);
+    this.queueSelf(el);
+    const now = performance.now();
+    if (!this.changedContainers.size) this.containersSince = now;
+    this.changedContainers.add(el);
+    const latest = this.containersSince + BIG_SUBTREE_MAX_DELAY_MS - now;
+    clearTimeout(this.containerTimer);
+    this.containerTimer = window.setTimeout(() => {
+      for (const container of this.changedContainers) if (container.isConnected) this.queueTree(container);
+      this.changedContainers.clear();
+    }, Math.max(0, Math.min(BIG_SUBTREE_DELAY_MS, latest)));
+  }
+
   /** Full rescans are throttled: some pages inject styles continuously. */
   private queuePage(): void {
     if (this.pageScanQueued) return;
     this.pageScanQueued = true;
-    const wait = Math.max(0, this.lastPageScan + PAGE_RESCAN_MIN_GAP_MS - performance.now());
+    const gap = Math.min(PAGE_RESCAN_MAX_GAP_MS, Math.max(PAGE_RESCAN_MIN_GAP_MS, this.rescanCost * RESCAN_SHARE));
+    const wait = Math.max(0, this.lastPageScan + gap - performance.now());
     const scan = () => {
       this.pageScanQueued = false;
       this.lastPageScan = performance.now();
+      this.rescanCost = 0;
       this.baseIsStale = true;
       this.walkers = [];
       this.pendingTrees.clear();
@@ -188,7 +223,9 @@ export class ThemeEngine {
     }
 
     if (this.baseIsStale && !this.walkers.length) this.refreshBase();
-    this.stats.busyMs += performance.now() - started;
+    const spent = performance.now() - started;
+    this.stats.busyMs += spent;
+    this.rescanCost += spent;
 
     if (this.walkers.length || this.pendingTrees.size || this.pendingSelf.size) this.schedule();
     else {

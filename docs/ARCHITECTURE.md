@@ -27,6 +27,7 @@ Storage is the single source of truth. Content scripts read it directly, so them
 | Instrument Sans (bundled font) | Text in CHROMA's windows; nothing is downloaded at run time |
 | Vitest | Fast tests of logic, without a browser |
 | Playwright | Tests in a real browser with the extension loaded |
+| axe | Automated accessibility checks, in tests only |
 
 React and the font are the only libraries shipped to users. Colour conversion, contrast and theming are CHROMA's own code.
 
@@ -54,6 +55,20 @@ React and the font are the only libraries shipped to users. Colour conversion, c
 | `popup.html` | When the toolbar icon is clicked | Quick controls |
 | `options.html` | In its own tab | Settings |
 | `studio.html` | In its own tab | Theme Studio |
+
+### Project layout
+
+| Path | Contents |
+|---|---|
+| `src/` | Source code, listed below |
+| `popup.html`, `options.html`, `studio.html` | Entry pages of CHROMA's windows. Vite builds each into `dist` |
+| `public/` | Copied to `dist` unchanged: manifest, icons and third-party notices |
+| `scripts/` | Renders the icons from the logo |
+| `tests/unit`, `tests/integration` | Vitest: logic, and the service worker with a simulated Chrome |
+| `tests/e2e`, `tests/live` | Playwright: local pages, and real websites |
+| `tests/fixtures` | The local pages |
+| `docs/` | Architecture, testing, and security |
+| `vite.config.ts`, `playwright.config.ts`, `tsconfig.json` | Build, browser test and TypeScript settings |
 
 ### Source files
 
@@ -133,9 +148,14 @@ Consequences:
 - The observer uses an attribute filter that excludes CHROMA's own attributes.
 - Inline style changes that do not involve colour are ignored.
 - Work runs in slices of about 8 ms (50 ms for the first pass).
-- Full rescans happen at most once a second.
+- Full rescans happen at most once a second, and less often on heavy pages.
+- When a container with more than 200 elements changes, only the container is measured at once. Its contents follow when the changes stop, or after two seconds.
 - Element data is held in a `WeakMap`.
 - Pages that animate colours create new tokens all the time. Above 3,000, the engine starts over with a clean set and removes the old rules.
+
+## Saving settings
+
+`updateSettings` reads, changes and writes under a lock. A control must pass on only the field it changes, such as `{ day: 'peach' }`. What is on screen can be out of date while an earlier change is being saved, so writing it all back could undo that change.
 
 ## Custom themes
 
@@ -144,6 +164,7 @@ Custom themes are stored in `settings.customThemes`. Their ids start with `custo
 - **Drafts:** the studio keeps unsaved changes in memory, per theme. Only **Save** writes to storage, which then updates open tabs.
 - **Preview:** `sampleColors` runs a made-up page through the real `ColorMapper`, so the preview includes the engine's corrections.
 - **Bad palettes:** the engine corrects text on websites. `readablePalette` does the same for CHROMA's own windows, so a bad choice can always be undone.
+- **Match other colours:** `matchPalette` works out the other backgrounds, borders and secondary text from the main background and text.
 - **Deleting:** sites that used the theme follow the all-sites theme again.
 
 Theme files look like this:
@@ -160,7 +181,7 @@ Increase `version` if the format changes in a way older versions cannot read.
 
 ## Element edits
 
-Edits are saved per site as `{ selector, label, background, text, border }`, and work with or without a theme.
+Edits are saved per site as `{ selector, label, background, text, border, flatten }`, and work with or without a theme. `flatten` removes a background picture or gradient that would cover the chosen colour.
 
 - **Priority:** edits are in the cascade layer `chroma-edits`, declared before `chroma`. For `!important`, the earlier layer wins.
 - **With a theme:** the engine treats an edited background as fixed and makes the text on it readable. An edited text colour is inherited unchanged, until it lands on a different background.

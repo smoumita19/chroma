@@ -1,13 +1,13 @@
 # Testing report
 
-Version 0.3.0 (Phase 3), 12 December 2026. macOS, Node.js 22, Playwright's Chromium 160.
+Version 0.3.1, 13 December 2026. macOS, Node.js 22, Playwright's Chromium 160.
 
 ## Summary
 
 | Suite | Passed | Failed |
 |---|---|---|
-| Unit and integration (`npm test`) | 135 | 0 |
-| Browser, local pages (`npm run test:e2e`) | 40 | 0 |
+| Unit and integration (`npm test`) | 137 | 0 |
+| Browser, local pages (`npm run test:e2e`) | 47 | 0 |
 | Live websites (`npm run test:live`) | 10 | 0 |
 
 Live results are weaker than the count suggests: four of the ten loaded only a bot check or sign-in page (details below).
@@ -29,12 +29,13 @@ Live results are weaker than the count suggests: four of the ten loaded only a b
 | Import and export | Round trip through a real download; broken, hostile, duplicate and oversized files |
 | Element editor | Pick, change, save, reload; undo, clear, reset; similar elements; keyboard; a page with a strict security policy; the page does not react while picking and is unchanged after closing |
 | Edits with themes | Edited colours win over three themes, text on them stays readable, removing them gives back the plain theme |
-| Schedule | System appearance switched live; a real wait for the set minute, without reloading |
+| Schedule | System appearance switched live; a real wait for the set minute, without reloading; quick changes in Settings |
 | Badly chosen colours | Four extreme palettes audited on a page in the browser; 150 random palettes in unit tests |
 | Images and video | Images and coloured logos unchanged; text over a photo unchanged |
 | Restoration | Computed colours and attributes of every element identical before and after |
 | Shadow DOM and frames | Open, closed and late shadow roots; same-site, cross-site, inline and transparent frames |
-| Performance | 15,000-element page themed 0.3 to 0.6 s after navigation began; no DOM writes when idle; stored rules stay limited on a page that animates colours |
+| Performance | 15,000-element page themed 0.3 to 0.6 s after navigation began; no DOM writes when idle; stored rules stay limited on a page that animates colours; scrolling a busy app takes about 0.4 s of work, against 0.3 s without CHROMA |
+| Accessibility and network | See [SECURITY.md](SECURITY.md) |
 | First paint | 40 repeated loads with no frame in the original colours |
 | Permissions | The shipped manifest starts with no site access, and theme picks reach Chrome's prompt |
 
@@ -72,6 +73,10 @@ The element editor was also tried by a temporary script on GitHub, Wikipedia and
 - Markers stayed in `<head>` after restoring (YouTube).
 - Elements with colour transitions could be themed twice after repeated changes or when a site recreated them (Scaler's announcement bar). Two separate causes; each has a test that fails without its fix.
 - See-through outlines over pictures became solid (Scaler).
+- Scrolling apps that change a class on a large container took six times the normal work.
+- A custom theme's text colour was ignored on cards and sidebars that differ strongly from the main background; black was often used instead.
+- Changing several schedule settings quickly could undo one of them.
+- The settings page had no main landmark for screen readers.
 - The click that closed the element editor also reached the page.
 - The ring around the selected theme was hidden while the mouse was still on it (popup).
 
