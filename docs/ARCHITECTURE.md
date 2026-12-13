@@ -157,6 +157,10 @@ Consequences:
 
 `updateSettings` reads, changes and writes under a lock. A control must pass on only the field it changes, such as `{ day: 'peach' }`. What is on screen can be out of date while an earlier change is being saved, so writing it all back could undo that change.
 
+## Opening the popup
+
+Chrome shows the popup before settings can be read. Until they arrive, `lastLook.ts` gives it the colour and height it had last time, so it does not flash white or change size. Those two values are kept in the popup's `localStorage`, because `chrome.storage` cannot be read without waiting.
+
 ## Custom themes
 
 Custom themes are stored in `settings.customThemes`. Their ids start with `custom-`, so they cannot replace a built-in theme. `findTheme(id, customThemes)` finds both kinds.

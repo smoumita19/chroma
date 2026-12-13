@@ -206,21 +206,28 @@ test('streaming chat stays themed and readable', async ({ chroma }) => {
 });
 
 test('scrolling a busy app costs little extra', async ({ chroma }) => {
-  await chroma.set({ globalThemeId: 'midnight' });
-  const page = await chroma.open('app.html');
-  const session = await chroma.context.newCDPSession(page);
-  await session.send('Performance.enable');
-  await page.waitForTimeout(1500);
-  const work = async () => (await session.send('Performance.getMetrics')).metrics.find((m) => m.name === 'TaskDuration')!.value * 1000;
-  const before = await work();
-  await page.mouse.move(400, 400);
-  for (let i = 0; i < 40; i++) {
-    await page.mouse.wheel(0, 200);
-    await page.waitForTimeout(i % 4 === 3 ? 130 : 30);
-  }
-  const spent = (await work()) - before;
-  console.log(`[scroll] ${Math.round(spent)}ms of work`);
-  expect(spent).toBeLessThan(1200); // was over 2,000 when every class change re-measured the whole list
+  // Processor time, compared with the same page without a theme: elapsed time would depend on how busy the computer is.
+  const scroll = async (theme: string) => {
+    await chroma.set({ globalThemeId: theme });
+    const page = await chroma.open('app.html');
+    await page.bringToFront();
+    const session = await chroma.context.newCDPSession(page);
+    await session.send('Performance.enable', { timeDomain: 'threadTicks' });
+    await page.waitForTimeout(1500);
+    const work = async () => (await session.send('Performance.getMetrics')).metrics.find((m) => m.name === 'TaskDuration')!.value * 1000;
+    const before = await work();
+    await page.mouse.move(400, 400);
+    for (let i = 0; i < 40; i++) {
+      await page.mouse.wheel(0, 200);
+      await page.waitForTimeout(i % 4 === 3 ? 130 : 30);
+    }
+    return { page, spent: (await work()) - before };
+  };
+  const plain = await scroll('original');
+  await plain.page.close();
+  const { page, spent } = await scroll('midnight');
+  console.log(`[scroll] ${Math.round(spent)}ms of work, ${Math.round(plain.spent)}ms without a theme`);
+  expect(spent).toBeLessThan(plain.spent * 7); // usually 2 or less, 4 on an overloaded computer; 13 or more if every class change re-measures the whole list
 
   // A class that only changes the contents still takes effect, a moment later.
   const meta = '.row:nth-child(900) .meta';

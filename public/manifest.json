@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "CHROMA - Website Theme Studio",
   "short_name": "CHROMA",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Recolour almost any website with a palette you choose. Runs entirely on your device.",
   "minimum_chrome_version": "120",
   "icons": {

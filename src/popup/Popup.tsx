@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Logo } from '../components/Logo';
 import { Switch } from '../components/Switch';
 import { ThemePicker } from '../components/ThemePicker';
 import { ThemePreview } from '../components/ThemePreview';
 import { paletteOf, uiVariables } from '../components/uiTheme';
-import { useActiveTab } from '../hooks/useActiveTab';
+import { useActiveTab, type ActiveTab } from '../hooks/useActiveTab';
 import { useSettings } from '../hooks/useSettings';
 import { editTab, ensureTab } from '../messaging/messages';
 import { activeRules, allSitesThemeId, chosenThemeId, withOriginal, withTheme } from '../storage/settings';
@@ -12,14 +12,27 @@ import { ORIGINAL_THEME_ID, themeName } from '../themes/builtin';
 import type { Scope, Settings } from '../types/settings';
 import { requestAccess } from '../utils/access';
 import { studioUrl } from '../utils/studioLink';
+import { lastLook, rememberLook } from './lastLook';
 
 export function Popup() {
   const [settings, update] = useSettings();
   const tab = useActiveTab();
+
+  // A separate component, so the real popup is a new element and does not fade in from the placeholder.
+  if (!settings || !tab) return <div className="popup" aria-busy="true" style={lastLook()} />;
+  return <LoadedPopup settings={settings} update={update} tab={tab} />;
+}
+
+interface Props {
+  settings: Settings;
+  update: (change: (s: Settings) => Settings) => Promise<void>;
+  tab: ActiveTab;
+}
+
+function LoadedPopup({ settings, update, tab }: Props) {
   const [pickedScope, setScope] = useState<Scope | null>(null);
   const [notice, setNotice] = useState('');
-
-  if (!settings || !tab) return <div className="popup" aria-busy="true" />;
+  const root = useRef<HTMLDivElement>(null);
 
   const { site } = tab;
   // Open on the scope that decides what this page looks like now.
@@ -28,6 +41,11 @@ export function Popup() {
   const themeId = scope === 'site' && site ? chosenThemeId(settings, site) : allSitesThemeId(settings);
   const editCount = activeRules(settings, site).length;
   const palette = paletteOf(themeId, settings.customThemes);
+
+  useLayoutEffect(() => {
+    // A notice is gone the next time, and so is the height it adds.
+    if (root.current && !notice) rememberLook(palette.background, root.current.offsetHeight);
+  }, [palette.background, notice, settings]);
 
   const applyTheme = async (id: string, target: Scope) => {
     setNotice('');
@@ -72,7 +90,7 @@ export function Popup() {
   };
 
   return (
-    <div className="popup" style={uiVariables(palette)} data-off={!settings.enabled || undefined}>
+    <div ref={root} className="popup" style={uiVariables(palette)} data-off={!settings.enabled || undefined}>
       <header className="popup__head">
         <Logo />
         <h1>CHROMA</h1>

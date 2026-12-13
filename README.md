@@ -2,7 +2,7 @@
 
 A Chrome extension that recolours almost any website with a palette you choose. It keeps the site's layout, pictures and status colours, checks text contrast, and runs entirely on your device.
 
-**Status:** version 0.3.1. It works, but is not on the Chrome Web Store yet, so you build it yourself. See the [roadmap](#roadmap).
+**Status:** version 0.3.2. It works, but is not on the Chrome Web Store yet, so you build it yourself. See the [roadmap](#roadmap).
 
 ## Install in Chrome on macOS
 

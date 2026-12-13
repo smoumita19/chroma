@@ -1,13 +1,13 @@
 # Testing report
 
-Version 0.3.1, 13 December 2026. macOS, Node.js 22, Playwright's Chromium 160.
+Version 0.3.2, 14 December 2026. macOS, Node.js 22, Playwright's Chromium 160.
 
 ## Summary
 
 | Suite | Passed | Failed |
 |---|---|---|
 | Unit and integration (`npm test`) | 137 | 0 |
-| Browser, local pages (`npm run test:e2e`) | 47 | 0 |
+| Browser, local pages (`npm run test:e2e`) | 48 | 0 |
 | Live websites (`npm run test:live`) | 10 | 0 |
 
 Live results are weaker than the count suggests: four of the ten loaded only a bot check or sign-in page (details below).
@@ -34,9 +34,10 @@ Live results are weaker than the count suggests: four of the ten loaded only a b
 | Images and video | Images and coloured logos unchanged; text over a photo unchanged |
 | Restoration | Computed colours and attributes of every element identical before and after |
 | Shadow DOM and frames | Open, closed and late shadow roots; same-site, cross-site, inline and transparent frames |
-| Performance | 15,000-element page themed 0.3 to 0.6 s after navigation began; no DOM writes when idle; stored rules stay limited on a page that animates colours; scrolling a busy app takes about 0.4 s of work, against 0.3 s without CHROMA |
+| Performance | 15,000-element page themed 0.3 to 0.6 s after navigation began; no DOM writes when idle; stored rules stay limited on a page that animates colours; scrolling a busy app takes 1.5 to 2 times the processor time it does without CHROMA (about 0.26 s instead of 0.17 s for 40 scroll steps) |
 | Accessibility and network | See [SECURITY.md](SECURITY.md) |
 | First paint | 40 repeated loads with no frame in the original colours |
+| Opening the popup | The real toolbar popup, recorded frame by frame: one colour and one size throughout |
 | Permissions | The shipped manifest starts with no site access, and theme picks reach Chrome's prompt |
 
 Most browser tests use a changed copy of the build: site access is granted in advance, because automation cannot click Chrome's permission prompt, and the editor's panel is made reachable, because it is normally hidden from scripts.
@@ -73,8 +74,9 @@ The element editor was also tried by a temporary script on GitHub, Wikipedia and
 - Markers stayed in `<head>` after restoring (YouTube).
 - Elements with colour transitions could be themed twice after repeated changes or when a site recreated them (Scaler's announcement bar). Two separate causes; each has a test that fails without its fix.
 - See-through outlines over pictures became solid (Scaler).
-- Scrolling apps that change a class on a large container took six times the normal work.
+- Scrolling apps that change a class on a large container took many times the normal work.
 - A custom theme's text colour was ignored on cards and sidebars that differ strongly from the main background; black was often used instead.
+- The popup flashed white, changed height and faded in each time it opened.
 - Changing several schedule settings quickly could undo one of them.
 - The settings page had no main landmark for screen readers.
 - The click that closed the element editor also reached the page.

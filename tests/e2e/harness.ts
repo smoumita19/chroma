@@ -113,8 +113,12 @@ async function serveFixtures(): Promise<Server> {
   return server;
 }
 
-export async function launch(grantAll = true): Promise<{ chroma: Chroma; close(): Promise<void> }> {
+export async function launch(
+  grantAll = true,
+  change?: (extensionDir: string) => Promise<void>,
+): Promise<{ chroma: Chroma; close(): Promise<void> }> {
   const extension = await prepareExtension(grantAll);
+  await change?.(extension);
   const profile = await mkdtemp(join(tmpdir(), 'chroma-profile-'));
   const server = await serveFixtures();
   const context = await chromium.launchPersistentContext(profile, {
