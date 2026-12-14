@@ -1,5 +1,6 @@
 import { BUILTIN_THEMES, findTheme } from '../../src/themes/builtin';
-import { hex, toCss } from '../../src/utils/color';
+import { contrastRatio } from '../../src/engine/contrastEngine';
+import { hex, parseCssColor, toCss } from '../../src/utils/color';
 import { HOSTILE_PALETTES } from '../randomPalettes';
 import { auditContrast } from './contrastAudit';
 import { css, expect, settle, test } from './harness';
@@ -36,6 +37,9 @@ test('themes each kind of component and preserves pictures', async ({ chroma }) 
   expect(await css(page, '#logoRed', 'fill')).toBe('rgb(255, 0, 0)');
   expect(await css(page, '#logoBlack', 'fill')).toBe(rgb('midnight', 'text'));
   expect(await css(page, '#path', 'fill')).toBe(rgb('midnight', 'text'));
+  // The background of a drawing changes together with the labels on it.
+  const chart = [await css(page, '#chartLabel', 'fill'), await css(page, '#chart', 'background-color')].map((c) => parseCssColor(c)!);
+  expect(contrastRatio(chart[0]!, chart[1]!)).toBeGreaterThan(4.5);
   expect(chroma.errors).toEqual([]);
 });
 
@@ -235,6 +239,44 @@ test('scrolling a busy app costs little extra', async ({ chroma }) => {
   await page.evaluate(() => document.querySelector('#app')!.classList.add('alt'));
   await expect.poll(() => css(page, meta, 'color')).not.toBe(rest);
 });
+
+// Sites often use the very colours a theme uses, above all white. An element that is
+// looked at again must not take a theme's colour for the site's own, or the reverse.
+for (const [name, colors] of Object.entries({
+  'white text': { background: '#121212', surface: '#1f1f1f', sidebar: '#191919', card: '#232323', text: '#ffffff', textMuted: '#afafaf', button: '#d1d1d1', border: '#393939' },
+  'the site\u2019s own text and link colours': { background: '#f6f8fa', surface: '#e8ecf0', sidebar: '#ffffff', card: '#fff7e8', text: '#24292f', textMuted: '#0969da', link: '#cf222e', button: '#1f883d' },
+})) {
+  test(`looking at a page again changes nothing: theme with ${name}`, async ({ chroma }) => {
+    const theme = { id: 'custom-same', name: 'Same', palette: { ...palette('midnight'), ...colors } };
+    await chroma.set({ customThemes: [theme], globalThemeId: theme.id });
+    const page = await chroma.open('light.html');
+    await page.waitForTimeout(600);
+    const look = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('body, body *')].map((el) => {
+          const parts = [null, '::before'].map((part) => {
+            const s = getComputedStyle(el, part);
+            return [s.color, s.backgroundColor, s.backgroundImage.slice(0, 80), s.borderTopColor, s.fill].join(' | ');
+          });
+          return `${el.tagName}#${el.id}.${el.className} ${parts.join(' || ')}`;
+        }),
+      );
+    const first = await look();
+    // One element at a time, then everything at once: what surrounds an element is themed in the first case.
+    await page.evaluate(() => {
+      for (const el of document.querySelectorAll('body *')) el.classList.add('again');
+    });
+    await page.waitForTimeout(600);
+    expect((await look()).map((line) => line.replace(/ ?again/, ''))).toEqual(first);
+    for (const selector of ['#card', '#btn', '.dropdown', '#dialog', 'header', '#side', '#para', '#caption', '#chip']) {
+      await page.evaluate((s) => document.querySelector(s)!.classList.toggle('again'), selector);
+      await page.waitForTimeout(80);
+    }
+    await page.waitForTimeout(600);
+    expect((await look()).map((line) => line.replace(/ ?again/, ''))).toEqual(first);
+    expect((await auditContrast(page)).failures).toEqual([]);
+  });
+}
 
 test('shadow DOM and frames', async ({ chroma }) => {
   await chroma.set({ globalThemeId: 'midnight' });

@@ -127,7 +127,7 @@ Consequences:
 
 ### Decisions worth knowing
 
-**Reading originals while themed.** Inherited colours are already themed. If an element's live colour equals its parent's live colour, it is inheriting, so its original is the parent's recorded original. Otherwise the live value is its own.
+**Reading originals while themed.** Inherited colours are already themed. If an element's live colour equals its parent's live colour, it is inheriting, so its original is the parent's recorded original. Otherwise the live value is its own. Sites often use the same colours as a theme, above all white, so CHROMA gives its text colours an opacity of 99.6%. That is invisible, and makes them differ from every colour of the site. Inherited backgrounds (`background-color: inherit`) cannot be told apart that way; if one matches its parent, the parent's colour is lifted for a moment to see whether the element follows.
 
 **Transitions.** `data-cr-m` turns transitions off while an element is measured and repainted. Without it, reads return colours from halfway through an animation, and a themed colour gets mistaken for the original. A muted element reports no transition, so the record remembers that it may have one. Copied elements that already carry markers are muted too.
 

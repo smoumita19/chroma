@@ -196,8 +196,10 @@ export class ElementPainter {
         color: parseCssColor(style.backgroundColor) ?? WHITE,
         role: 'custom', large: false, status: false, parent: null, gradient: null,
       });
-    } else if (!svg && !isNativeControl(el)) {
-      const painted = this.measureSurface(el, style, own.color, color, behind, status, context);
+    } else if ((!svg || !el.parentElement || !isSvg(el.parentElement)) && !isNativeControl(el)) {
+      // A drawing as a whole is a box like any other and can have a background; its shapes cannot.
+      const inherited = this.inheritedBackground(style, parent);
+      const painted = this.measureSurface(el, style, own.color, color, behind, status, context, inherited);
       if (painted) {
         tokens.push(painted.token);
         surface = painted.surface;
@@ -256,6 +258,33 @@ export class ElementPainter {
     return paints(root) || (document.body !== null && paints(getComputedStyle(document.body)));
   }
 
+  /**
+   * The original colour behind `background-color: inherit`, or null when the element has its own.
+   * An inherited background shows the parent's themed colour. The site may also use that very
+   * colour itself, so take it off the parent for a moment and see whether this element follows.
+   */
+  private inheritedBackground(
+    style: CSSStyleDeclaration,
+    parent: { el: Element; record: ElementRecord } | null,
+  ): Rgba | null {
+    if (!parent || !(parseCssColor(style.backgroundColor)?.a)) return null;
+    const { el, record } = parent;
+    const attr = tokenAttr(record.surface);
+    if (!el.hasAttribute(attr)) return null;
+    const themed = style.backgroundColor;
+    const parentStyle = getComputedStyle(el);
+    if (parentStyle.backgroundColor !== themed) return null;
+
+    const wasMuted = el.hasAttribute(MEASURE_ATTR);
+    el.setAttribute(MEASURE_ATTR, '');
+    el.removeAttribute(attr);
+    const follows = style.backgroundColor !== themed;
+    el.setAttribute(attr, '');
+    void parentStyle.backgroundColor; // commit before transitions are allowed again
+    if (!wasMuted) el.removeAttribute(MEASURE_ATTR);
+    return follows ? record.surface.color : null;
+  }
+
   private measureSurface(
     el: Element,
     style: CSSStyleDeclaration,
@@ -264,10 +293,12 @@ export class ElementPainter {
     behind: SurfaceToken,
     status: boolean,
     context: Context,
+    inherited: Rgba | null = null,
   ): { token: Token; surface: SurfaceToken } | null {
     if (style.backgroundClip === 'text') return null;
     const parsed =
-      style.backgroundColor === liveColor ? sourceColor : (parseCssColor(style.backgroundColor) ?? TRANSPARENT);
+      inherited ??
+      (style.backgroundColor === liveColor ? sourceColor : (parseCssColor(style.backgroundColor) ?? TRANSPARENT));
     const image = style.backgroundImage;
     const { registry } = this.styles;
 

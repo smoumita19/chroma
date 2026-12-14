@@ -1,8 +1,46 @@
+<div align="center">
+
+<img src="public/icons/icon-128.png" width="96" alt="CHROMA logo">
+
 # CHROMA
 
-A Chrome extension that recolours almost any website with a palette you choose. It keeps the site's layout, pictures and status colours, checks text contrast, and runs entirely on your device.
+**The internet, in your colours.**
 
-**Status:** version 0.3.2. It works, but is not on the Chrome Web Store yet, so you build it yourself. See the [roadmap](#roadmap).
+![Version 0.3.3](https://img.shields.io/badge/version-0.3.3-8b7bd8)
+![Chrome 120 or newer](https://img.shields.io/badge/Chrome-120%2B-5b8def)
+![MIT licence](https://img.shields.io/badge/licence-MIT-7fa88b)
+![No trackers](https://img.shields.io/badge/trackers-none-e58fa5)
+
+</div>
+
+Websites pick their colours without asking you. CHROMA lets you pick them back.
+
+It's a Chrome extension that repaints almost any website in a palette you choose. Wikipedia in Lavender? GitHub in Coffee? Go on, nobody's watching. (Really: there are [no trackers](#privacy).)
+
+- 🎨 **Nine themes to start with**, and a studio for making your own.
+- 🖱️ **Click it, colour it.** Don't like one button? Change just that button.
+- 🌗 **Day and night themes** that switch by themselves.
+- 👓 **Pretty, but readable.** CHROMA checks text contrast as it paints.
+- 🖼️ **Good manners.** Layouts, pictures and status colours stay as they were.
+- 🔒 **Keeps to itself.** Everything runs on your device.
+
+> **Status:** version 0.3.3. It works, but it isn't on the Chrome Web Store yet, so for now you build it yourself. It takes five steps. See the [roadmap](#roadmap) for what's next.
+
+## Pick a mood
+
+| Theme | For when you feel like |
+|---|---|
+| 💜 **Lavender** | a deep breath |
+| 🌙 **Midnight** | one more episode, then bed |
+| 🌿 **Sage Green** | someone who waters their plants |
+| 🌸 **Rose Pink** | main character energy |
+| ☕ **Coffee** | a corner table and no meetings |
+| 🌊 **Ocean Blue** | out of office |
+| ❄️ **Nordic** | owning exactly one very good chair |
+| 🍑 **Peach** | permanent golden hour |
+| 🖤 **AMOLED Black** | the void, but legible |
+
+None of these? [Make your own](#make-your-own-theme).
 
 ## Install in Chrome on macOS
 
@@ -23,7 +61,7 @@ Requires Chrome 120 or newer, and Node.js 22 or newer to build.
 
 After changing code, run `npm run build` again, then click the reload arrow on the CHROMA card.
 
-## Use
+## Start painting
 
 1. Open a website and click the CHROMA icon.
 2. Choose **This site** or **All sites**, then a theme.
@@ -46,6 +84,8 @@ Click **Customize theme** in the popup to open the Theme Studio.
 
 ### Change single elements
 
+For that one banner you've never liked.
+
 1. Click **Edit elements** in the popup, then click anything on the page. Arrow keys work too.
 2. Choose colours for its background, text or border. **All similar** changes every element of that kind.
 3. **Undo** (<kbd>Cmd</kbd>+<kbd>Z</kbd>), **Reset element** and **Reset all** take changes back. **Save** keeps them for your next visit.
@@ -54,9 +94,11 @@ Click **Customize theme** in the popup to open the Theme Studio.
 
 ### Day and night
 
+Bright by day, easy on the eyes by night, no switching by hand.
+
 In **Settings**, under **Theme for all sites**, choose **Match system light and dark** or **Day and night at set times**, then pick a theme for each.
 
-## Develop
+## Under the hood
 
 | Command | Purpose |
 |---|---|
@@ -80,6 +122,8 @@ Common changes:
 
 ## Privacy
 
+Your browsing is your business.
+
 CHROMA makes no network requests and has no analytics. It reads page styles to work out colours; it does not read what you type. It stores your themes, choices and element edits, including the names of sites you gave their own theme, in Chrome's local storage on your device.
 
 It installs without access to any website. Access is requested when you pick a theme.
@@ -96,7 +140,7 @@ Next:
 
 ## Contribute
 
-Bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Found a website that comes out looking odd? That's the most useful bug report there is. Pull requests are welcome too. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

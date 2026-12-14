@@ -15,6 +15,15 @@ export const tokenAttr = (token: Token, part: Part = ''): string => `${ATTR_PREF
 const MEASURE_RULE =
   `[${MEASURE_ATTR}],[${MEASURE_ATTR}]::before,[${MEASURE_ATTR}]::after{transition:none!important}`;
 
+/**
+ * Text colours get this opacity, the closest to solid that browsers do not round up.
+ * Nobody can see the difference, but it makes them unlike any colour of the site.
+ * Without it, a white card inside text that a theme made white would look as if its
+ * background followed its text colour.
+ */
+const MARK_ALPHA = 0.996;
+const marked = (color: Rgba): Rgba => (color.a >= 1 ? { ...color, a: MARK_ALPHA } : color);
+
 const SIDES = ['top', 'right', 'bottom', 'left'] as const;
 
 /**
@@ -129,10 +138,9 @@ export class StyleManager {
         return `background-color:${color}!important;${image ? `background-image:${image}!important;` : ''}`;
       }
       case 'text': {
-        const color = toCss(this.mapper.text(token) ?? token.color);
-        if (token.target === 'mask') return `background-color:${color}!important;`;
-
-        return `${token.target}:${color}!important;`;
+        const color = this.mapper.text(token) ?? token.color;
+        if (token.target === 'mask') return `background-color:${toCss(color)}!important;`;
+        return `${token.target}:${toCss(marked(color))}!important;`;
       }
       case 'shadow':
         return `box-shadow:${this.mapper.shadow(token)}!important;`;

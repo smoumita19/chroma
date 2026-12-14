@@ -152,11 +152,14 @@ export const test = base.extend<{ chroma: Chroma }>({
 
 export { expect };
 
-export const css = (page: Page, selector: string, property: string, pseudo?: string): Promise<string> =>
-  page
+/** CHROMA makes its text colours 0.4% see-through to recognise them; tests compare the colour itself. */
+export const unmarked = (color: string): string => color.replace(/rgba\((\d+, \d+, \d+), 0\.99\d*\)/g, 'rgb($1)');
+
+export const css = async (page: Page, selector: string, property: string, pseudo?: string): Promise<string> =>
+  unmarked(await page
     .locator(selector)
     .first()
-    .evaluate((el, [p, ps]) => getComputedStyle(el, ps || undefined).getPropertyValue(p!), [property, pseudo ?? '']);
+    .evaluate((el, [p, ps]) => getComputedStyle(el, ps || undefined).getPropertyValue(p!), [property, pseudo ?? '']));
 
 /** Resolves when the engine has had time to settle after a change. */
 export const settle = (page: Page): Promise<void> =>

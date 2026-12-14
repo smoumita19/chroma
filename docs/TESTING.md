@@ -1,13 +1,13 @@
 # Testing report
 
-Version 0.3.2, 14 December 2026. macOS, Node.js 22, Playwright's Chromium 160.
+Version 0.3.3, 14 December 2026. macOS, Node.js 22, Playwright's Chromium 160.
 
 ## Summary
 
 | Suite | Passed | Failed |
 |---|---|---|
 | Unit and integration (`npm test`) | 137 | 0 |
-| Browser, local pages (`npm run test:e2e`) | 48 | 0 |
+| Browser, local pages (`npm run test:e2e`) | 50 | 0 |
 | Live websites (`npm run test:live`) | 10 | 0 |
 
 Live results are weaker than the count suggests: four of the ten loaded only a bot check or sign-in page (details below).
@@ -67,6 +67,9 @@ The element editor was also tried by a temporary script on GitHub, Wikipedia and
 
 ## Bugs found by testing and fixed
 
+- With a theme whose text colour also occurs on the site, such as white, text on cards, in headers and over pictures could turn black after a reload. The test compares every element before and after CHROMA looks at the page again.
+- Backgrounds set to `inherit` were misread in the same way: one caption on Wikipedia had dark text on a dark background in 9 of 12 loads, and in none of 12 after the fix.
+- Drawings (SVG) with their own background kept it, while their labels changed colour.
 - Access requests for a single site were rejected by Chrome, so site themes would not have been remembered.
 - About 1 load in 15 showed one frame in the original colours.
 - Tailwind classes such as `aria-invalid:border-destructive` made ordinary buttons count as errors (Scaler).
