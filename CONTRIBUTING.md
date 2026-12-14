@@ -15,6 +15,18 @@ Report security problems privately, as described in [docs/SECURITY.md](docs/SECU
 3. Add a test that fails without your change.
 4. Run `npm run test:all` and open a pull request.
 
+| Command | Purpose |
+|---|---|
+| `npm run build` | Type-check and build into `dist/` |
+| `npm test` | Unit and integration tests |
+| `npm run test:e2e` | Browser tests on local pages (build first) |
+| `npm run test:live` | Visits real websites; saves screenshots to `test-results/live/` |
+| `npm run test:all` | Build, then unit, integration and browser tests |
+| `npm run icons` | Regenerate icons from `src/components/Logo.tsx` |
+| `npm run package` | Create `chroma-extension.zip` (macOS and Linux; needs `zip`) |
+
+After changing code, run `npm run build` again, then click the reload arrow on the CHROMA card in `chrome://extensions`.
+
 Please keep these promises to users:
 
 - No network requests, analytics or remotely loaded code.
